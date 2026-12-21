@@ -49,8 +49,8 @@ const { hash, status } = await client.submitSigned(signedXdr);
 | `vaultContractId` | yes | Vault contract id (`C...`) |
 | `tokenContractId` | yes | Payout token contract id (`C...`) |
 | `server` | no | Inject an `rpc.Server` (a test seam) |
-| `pollIntervalMs` | no | Poll interval while awaiting a submission; default `2000` |
-| `pollTimeoutMs` | no | Give up after this long; default `60000` |
+| `pollIntervalMs` | no | Poll interval while awaiting a submission; default `2000`; must be finite and in `(0, 2147483647]` |
+| `pollTimeoutMs` | no | Give up after this long; default `60000`; must be finite and in `(0, 2147483647]` |
 
 A missing or malformed value throws `SplitStreamError` at construction, so a misconfigured client fails immediately rather than at the first call.
 
@@ -81,7 +81,7 @@ Cycle ids are `u64` on-chain and the client encodes them that way. A posted root
 | `buildWithdrawTx(contributor)` | `withdraw` |
 | `buildClaimVestedTx(contributor)` | `claim_vested` |
 
-Each returns an assembled, **unsigned** transaction with the footprint and resource fees already simulated. `buildClaimTx` rejects a negative amount or an empty proof before touching the network.
+Each returns an assembled, **unsigned** transaction with the footprint and resource fees already simulated. `buildClaimTx` rejects a negative amount before touching the network. An empty proof is valid for a single-leaf cycle: the leaf is its own root, so `buildClaimProof` returns `[]` and the transaction carries an empty proof vector.
 
 `submitSigned(signedXdr)` decodes the envelope against the client's passphrase, submits it and polls until the transaction is final, returning `{ hash, status }` where `status` is `'SUCCESS'` or `'FAILED'`. On failure it raises `SplitStreamError` with the contract's error code decoded into a name when the diagnostics carry one.
 
